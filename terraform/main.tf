@@ -30,3 +30,23 @@ resource "aws_iam_role" "secret_reader" {
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
   max_session_duration = 3600
 }
+
+data "aws_iam_policy_document" "reader" {
+  statement {
+    sid = "ReadOnlyTheLabSecret"
+    effect = "Allow"
+    actions = ["ssm:GetParameter"]
+    resources = [local.parameter_arn]
+  }
+  statement {
+    sid = "DecryptOnlyThroughSSMForThisParameter"
+    effect = "Allow"
+    actions   = ["kms:Decrypt"]
+    resources = [data.aws_kms_key.ssm.arn]
+
+  condition {
+    test     = "StringEquals"
+    variable = "kms:ViaService"
+    values   = ["ssm.ap-south-1.amazonaws.com"]
+  }
+}
