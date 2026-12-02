@@ -49,4 +49,18 @@ data "aws_iam_policy_document" "reader" {
     variable = "kms:ViaService"
     values   = ["ssm.ap-south-1.amazonaws.com"]
   }
+  condition {
+    test     = "StringEquals"
+    variable = "kms:EncryptionContext:PARAMETER_ARN"
+    values   = [local.parameter_arn]
+  }
+  }
+  statement {
+    sid    = "DenyParameterHistory"
+    effect = "Deny"
+    actions = [
+       "ssm:GetParameterHistory"
+    ]
+    resources = [local.parameter_arn]
+  }
 }
