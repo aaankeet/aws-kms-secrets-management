@@ -8,7 +8,7 @@ data "aws_kms_key" "ssm" {
 
 locals {
   parameter_arn = "arn:aws:ssm:ap-south-1:${data.aws_caller_identity.current.account_id}:parameter/lab/app/db-password"
-  account_root = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+  account_root  = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
 }
 
 # Get IAM Policy document
@@ -17,7 +17,7 @@ data "aws_iam_policy_document" "assume_role" {
     effect = "Allow"
 
     principals {
-      type = "AWS"
+      type        = "AWS"
       identifiers = [local.account_root]
     }
 
@@ -27,8 +27,8 @@ data "aws_iam_policy_document" "assume_role" {
 
 # Authorized Reader Role with Assume Role Policy Attached
 resource "aws_iam_role" "secret_reader" {
-  name = "lab-secret-reader"
-  assume_role_policy = data.aws_iam_policy_document.assume_role.json
+  name                 = "lab-secret-reader"
+  assume_role_policy   = data.aws_iam_policy_document.assume_role.json
   max_session_duration = 3600
 }
 
@@ -37,8 +37,8 @@ The Unauthorized reader role
 It has no permissions to read the parameter or decrypt it.
 */
 resource "aws_iam_role" "unauthorized_reader" {
-  name = "lab-unauthorized-reader-role"
-  assume_role_policy = data.aws_iam_policy_document.assume_role.json
+  name                 = "lab-unauthorized-reader-role"
+  assume_role_policy   = data.aws_iam_policy_document.assume_role.json
   max_session_duration = 3600
 }
 
@@ -47,9 +47,9 @@ data "aws_iam_policy_document" "reader" {
   The authorized role gets ssm:GetParameter only on the one named parameter.
   */
   statement {
-    sid = "ReadOnlyTheLabSecret"
-    effect = "Allow"
-    actions = ["ssm:GetParameter"]
+    sid       = "ReadOnlyTheLabSecret"
+    effect    = "Allow"
+    actions   = ["ssm:GetParameter"]
     resources = [local.parameter_arn]
   }
   /*
@@ -57,21 +57,21 @@ data "aws_iam_policy_document" "reader" {
   and with the matching parameter encryption context.
   */
   statement {
-    sid = "DecryptOnlyThroughSSMForThisParameter"
-    effect = "Allow"
+    sid       = "DecryptOnlyThroughSSMForThisParameter"
+    effect    = "Allow"
     actions   = ["kms:Decrypt"]
     resources = [data.aws_kms_key.ssm.arn]
 
-  condition {
-    test     = "StringEquals"
-    variable = "kms:ViaService"
-    values   = ["ssm.ap-south-1.amazonaws.com"]
-  }
-  condition {
-    test     = "StringEquals"
-    variable = "kms:EncryptionContext:PARAMETER_ARN"
-    values   = [local.parameter_arn]
-  }
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["ssm.ap-south-1.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "kms:EncryptionContext:PARAMETER_ARN"
+      values   = [local.parameter_arn]
+    }
   }
   /*
   ssm:GetParameterHistory is explicitly denied.
@@ -81,14 +81,14 @@ data "aws_iam_policy_document" "reader" {
     sid    = "DenyParameterHistory"
     effect = "Deny"
     actions = [
-       "ssm:GetParameterHistory"
+      "ssm:GetParameterHistory"
     ]
     resources = [local.parameter_arn]
   }
 }
 
 resource "aws_iam_role_policy" "secret_reader" {
-  name = "lab-secret-reader-policy"
-  role = aws_iam_role.secret_reader
+  name   = "lab-secret-reader-policy"
+  role   = aws_iam_role.secret_reader.id
   policy = data.aws_iam_policy_document.reader.json
 }
