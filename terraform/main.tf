@@ -6,6 +6,11 @@ data "aws_kms_key" "ssm" {
   key_id = "alias/aws/ssm"
 }
 
+# Get the existing secret from secrets manager
+data "aws_secretsmanager_secret" "database_credentials" {
+  name = "lab/database/credentials"
+}
+
 locals {
   parameter_arn = "arn:aws:ssm:ap-south-1:${data.aws_caller_identity.current.account_id}:parameter/lab/app/db-password"
   account_root  = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
@@ -84,6 +89,13 @@ data "aws_iam_policy_document" "reader" {
       "ssm:GetParameterHistory"
     ]
     resources = [local.parameter_arn]
+  }
+  # Allow Reader Role to read the secret from secretsmanager
+  statement {
+    sid       = "ReadOnlyLabDatabaseSecret"
+    effect    = "Allow"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [data.aws_secretsmanager_secret.database_credentials.arn]
   }
 }
 
