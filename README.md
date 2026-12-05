@@ -109,6 +109,18 @@ Confirmed that CloudTrail recorded both successful retrievals and denied access 
 | Python application retrieves credentials from both services | Successful retrieval | PASS |
 | Python application runs under unauthorized role | Retrieval denied | PASS |
 
+### Proof of Work
+
+| Authorized access (allowed) | Unauthorized access (denied) |
+|---|---|
+| ![Authorized Parameter Store retrieval](screenshots/authorized-reader-test.png) | ![Parameter Store access denied](screenshots/AccessDenied.png) |
+| ![Secrets Manager authorized](screenshots/secretsmanager-authorized-test.png) | ![Secrets Manager unauthorized](screenshots/secretsmanager-unauthorized-role-test.png) |
+| ![App retrieves secret successfully](screenshots/secrets-manager-app-test-success.png) | ![App denied under unauthorized role](screenshots/secrets-manager-app-test-access-denied.png) |
+
+**Explicit deny on parameter history** (validates the `GetParameterHistory` restriction):
+
+![Parameter history explicitly denied](screenshots/authorized-history-test.png)
+
 ## Parameter Store vs. Secrets Manager
 
 | Feature | Parameter Store | Secrets Manager |
