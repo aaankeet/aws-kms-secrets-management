@@ -187,8 +187,6 @@ aws-kms-secure-secrets-management/
 └── README.md
 ```
 
-*Adjust the repository structure to match the files actually committed.*
-
 ## Conclusion
 
 This project demonstrates a practical AWS secrets management implementation using KMS, Systems Manager Parameter Store, Secrets Manager, IAM, CloudTrail, Python, and Terraform.
