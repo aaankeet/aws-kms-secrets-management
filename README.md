@@ -175,7 +175,7 @@ Actual charges depend on account usage, API requests, and applicable AWS pricing
 ## Repository Structure
 
 ```text
-aws-kms-secure-secrets-management/
+aws-kms-secrets-management/
 │
 ├── terraform/
 │   ├── providers.tf
